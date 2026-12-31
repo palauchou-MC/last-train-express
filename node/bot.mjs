@@ -168,11 +168,23 @@ async function tick(state) {
   }
   const ranked = COINS.filter((c) => signals[c.base]?.dir !== 0)
     .sort((a, b) => signals[b.base].strength - signals[a.base].strength);
-  const pick = ranked[0] || null;
-  const pickSig = pick ? signals[pick.base] : null;
+  let pick = ranked[0] || null;
 
   const held = COINS.map((c) => ({ ...c, pos: positions.get(c.symbol) }))
     .filter((c) => Number(c.pos?.qty || 0) !== 0);
+  // Hysteresis: BTC and ETH trend strength are usually near-identical, so
+  // a naive argmax flip-flops the pick every tick and churns the position
+  // for fees. Keep the held coin while its signal still agrees with the
+  // position, unless the other coin is at least 25% stronger.
+  const heldCoin = held[0];
+  if (heldCoin && pick && pick.base !== heldCoin.base) {
+    const hs = signals[heldCoin.base];
+    if (hs && hs.dir === Math.sign(Number(heldCoin.pos.qty)) &&
+        signals[pick.base].strength < hs.strength * 1.25) {
+      pick = COINS.find((c) => c.base === heldCoin.base);
+    }
+  }
+  const pickSig = pick ? signals[pick.base] : null;
   log('tick equity', equity.toFixed(2),
     COINS.map((c) => `${c.base} ${signals[c.base] ? `${signals[c.base].price} dir${signals[c.base].dir} s${signals[c.base].strength.toFixed(4)}` : 'n/a'}`).join(' | '),
     'held', held.map((c) => `${c.base}:${c.pos.qty}`).join(',') || 'flat',
