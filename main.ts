@@ -1,7 +1,8 @@
-// Sandbox entrypoint for predicted-crypto-week-02 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Last Train Express sandbox entrypoint (predicted-crypto-week-02, Node 22).
+// The live bot trades BTC/ETH perpetuals on predicted.gg from our own machine
+// (node/bot.mjs, leveraged momentum with a tight stop); this sandbox step only
+// hands the bind receipt to the grader, so it copies PREDICTED.json from the
+// repository root to /output and fails loudly if the receipt is missing.
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,10 +10,12 @@ import { join } from 'node:path';
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+const receiptPath = join(BOT_DIR, 'PREDICTED.json');
 mkdirSync(OUTPUT_DIR, { recursive: true });
 try {
-  copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
+  copyFileSync(receiptPath, join(OUTPUT_DIR, 'PREDICTED.json'));
+  console.log(`Last Train Express: bind receipt copied from ${receiptPath}`);
 } catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  console.error(`bind receipt missing at ${receiptPath}: ${(err as Error).message}`);
   process.exit(1);
 }
