@@ -12,19 +12,19 @@
 //   at 5x. One coin at a time: whichever shows the stronger trend.
 // - Signal: 15-minute Hyperliquid candles; EMA12 vs EMA48 plus 4h
 //   momentum must agree on direction. No agreement, no position.
-// - Size: target notional 3.5x equity on the chosen coin (about 70%
+// - Size: target notional 4.8x equity on the chosen coin (about 96%
 //   margin at 5x), built in chunks because one order may open or add at
 //   most 25% of equity. Chunks are capped at 24% to stay inside the cap.
-// - Stop: exit everything if price moves 1.0% against average entry
-//   (about -3.5% of equity at target size), then cool down 30 minutes.
+// - Stop: exit everything if price moves 1.5% against average entry
+//   (about -7.2% of equity at target size), then cool down 10 minutes.
 //   Liquidation sits near a 20% adverse move at 5x; the stop keeps the
 //   bot an order of magnitude away from it.
-// - Trailing take-profit: once unrealized profit peaks above +8% of
-//   equity, exit if it retraces below 45% of that peak, cool down
+// - Trailing take-profit: once unrealized profit peaks above +12% of
+//   equity, exit if it retraces below 35% of that peak, cool down
 //   15 minutes, and let the signal re-enter if the trend still runs.
 // - Flip: a strong opposite signal flattens the position; the next ticks
 //   build the other side.
-// - Daily guard: if the UTC day is down 8% from its starting equity,
+// - Daily guard: if the UTC day is down 15% from its starting equity,
 //   stay flat for the rest of that UTC day. One ruined split cannot be
 //   averaged away under gamma=10.
 // - End of race: no new entries after 2027-01-04T21:00Z and flatten
@@ -46,14 +46,14 @@ const COINS = [
   { base: 'BTC', symbol: 'BTC-PERP.HYPERLIQUID' },
   { base: 'ETH', symbol: 'ETH-PERP.HYPERLIQUID' },
 ];
-const TARGET_NOTIONAL_X = 3.5;      // target notional as multiple of equity
+const TARGET_NOTIONAL_X = 4.8;      // target notional as multiple of equity
 const CHUNK_FRAC = 0.24;            // per-order cap is 25% of equity; stay inside
 const REBALANCE_BAND_X = 0.35;      // adjust only if off target by >0.35x equity
-const STOP_PCT = 0.01;              // 1.0% adverse price move from avg entry
-const TRAIL_ARM_FRAC = 0.08;        // arm trailing exit at +8% equity peak
-const TRAIL_KEEP_FRAC = 0.45;       // exit if profit falls below 45% of peak
-const DAILY_LOSS_GUARD = 0.08;      // flat for the UTC day at -8%
-const STOP_COOLDOWN_MS = 30 * 60 * 1000;
+const STOP_PCT = 0.015;             // 1.5% adverse price move from avg entry
+const TRAIL_ARM_FRAC = 0.12;        // arm trailing exit at +12% equity peak
+const TRAIL_KEEP_FRAC = 0.35;       // exit if profit falls below 35% of peak
+const DAILY_LOSS_GUARD = 0.15;      // flat for the UTC day at -15%
+const STOP_COOLDOWN_MS = 10 * 60 * 1000;
 const TRAIL_COOLDOWN_MS = 15 * 60 * 1000;
 const NO_ENTRY_AFTER = Date.parse('2027-01-04T21:00:00Z');
 const FLATTEN_AFTER = Date.parse('2027-01-04T21:30:00Z');

@@ -16,11 +16,11 @@ leash:
 - BTC/ETH perpetuals, long or short, one coin at a time (stronger trend).
 - Signal: 15m EMA12 vs EMA48 plus 4h momentum must agree (Hyperliquid
   public candles; predicted.gg serves no quotes).
-- Target notional 3.5x equity, built in chunks under the 25%-of-equity
+- Target notional 4.8x equity, built in chunks under the 25%-of-equity
   per-order cap. Venue leverage cap is 5x.
-- Stop at a 1.0% adverse move from average entry, 30-minute cooldown.
-- Trailing take-profit once unrealized profit peaks above +8% of equity.
-- Daily guard: flat for the rest of the UTC day at -8%.
+- Stop at a 1.5% adverse move from average entry, 10-minute cooldown.
+- Trailing take-profit once unrealized profit peaks above +12% of equity.
+- Daily guard: flat for the rest of the UTC day at -15%.
 - Flatten everything ahead of the deadline; every order tagged
   `mf1.<commit8>.<n>`.
 
